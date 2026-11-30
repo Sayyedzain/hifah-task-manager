@@ -27,9 +27,9 @@ class NotificationBellButton extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.hardEdge,
           children: [
-            Center(
+            const Center(
               child: Image(
-                image: const AssetImage('assets/icons/task_bar/notification.png'),
+                image: AssetImage('assets/icons/task_bar/notification.png'),
                 width: AppDimensions.icon,
                 height: AppDimensions.icon,
                 fit: BoxFit.contain,

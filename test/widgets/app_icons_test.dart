@@ -152,7 +152,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider(
         create: (_) => NotificationProvider(),
-        child: MaterialApp(
+        child: const MaterialApp(
           home: Scaffold(
             body: NotificationBellButton(onPressed: _noopVoid),
           ),
@@ -190,7 +190,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider<NotificationProvider>.value(
         value: provider,
-        child: MaterialApp(
+        child: const MaterialApp(
           home: Scaffold(
             body: NotificationBellButton(onPressed: _noopVoid),
           ),
@@ -231,7 +231,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: Scaffold(
           body: ProjectTypeIcon(
             groupName: 'University Assignment',

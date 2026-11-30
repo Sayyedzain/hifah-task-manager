@@ -128,15 +128,44 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                     ),
                     const SizedBox(height: 27),
-                    Row(children: [
-                      Expanded(child: SectionHeading(title: 'Task Groups', count: '${groups.length}')),
-                      TextButton.icon(
-                        onPressed: _openAddGroupPanel,
-                        icon: const Icon(Icons.add_rounded, size: 18),
-                        label: const Text('Add group'),
-                        style: TextButton.styleFrom(foregroundColor: AppColors.primary, visualDensity: VisualDensity.compact),
-                      ),
-                    ]),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final addGroupButton = TextButton.icon(
+                          onPressed: _openAddGroupPanel,
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text('Add group'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        );
+
+                        // On compact phones, give the title/count and action
+                        // separate rows instead of forcing them into a narrow
+                        // Expanded slot. Tablets keep the single-row layout.
+                        if (constraints.maxWidth < 400) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              SectionHeading(title: 'Task Groups', count: '${groups.length}'),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: addGroupButton,
+                              ),
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: SectionHeading(title: 'Task Groups', count: '${groups.length}'),
+                            ),
+                            addGroupButton,
+                          ],
+                        );
+                      },
+                    ),
                     const SizedBox(height: 15),
                     ...groups.map((group) => TaskGroupTile(
                           key: ValueKey(group.title),

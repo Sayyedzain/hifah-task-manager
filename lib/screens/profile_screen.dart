@@ -198,12 +198,20 @@ class _ProfileActionRow extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => ListTile(
-        contentPadding: const EdgeInsets.symmetric(vertical: 3),
-        leading: _LeadingIcon(icon: icon, color: color),
-        title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.ink)),
-        subtitle: Text(subtitle, style: const TextStyle(fontSize: 10, color: Color(0xFF888592))),
-        trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFAAA6B2)),
-        onTap: onTap,
+  Widget build(BuildContext context) => Material(
+        // This Material sits directly above the ListTile, so ink and hover
+        // effects paint over the card decoration instead of being hidden by
+        // the ProfileCard's decorated Container.
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(13),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(vertical: 3),
+          leading: _LeadingIcon(icon: icon, color: color),
+          title: Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.ink)),
+          subtitle: Text(subtitle, style: const TextStyle(fontSize: 10, color: Color(0xFF888592))),
+          trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFFAAA6B2)),
+          onTap: onTap,
+        ),
       );
 }

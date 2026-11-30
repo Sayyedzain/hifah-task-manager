@@ -10,10 +10,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: Scaffold(
           body: TaskGroupTile(
-            group: const TaskGroup(
+            group: TaskGroup(
               title: 'Office Project',
               count: 4,
               progress: .5,
@@ -29,14 +29,24 @@ void main() {
     final tileFinder = find.ancestor(
       of: find.byType(ProjectTypeIcon),
       matching: find.byWidgetPredicate(
-        (widget) => widget is Container &&
-            widget.width == AppDimensions.taskGroupIconTile &&
-            widget.height == AppDimensions.taskGroupIconTile,
+        (widget) =>
+            widget is Container &&
+            widget.constraints?.hasTightWidth == true &&
+            widget.constraints?.maxWidth == AppDimensions.taskGroupIconTile &&
+            widget.constraints?.hasTightHeight == true &&
+            widget.constraints?.maxHeight == AppDimensions.taskGroupIconTile,
       ),
     );
     expect(tileFinder, findsOneWidget);
 
     final tile = tester.widget<Container>(tileFinder);
+    expect(
+      tester.getSize(tileFinder),
+      const Size(
+        AppDimensions.taskGroupIconTile,
+        AppDimensions.taskGroupIconTile,
+      ),
+    );
     final decoration = tile.decoration! as BoxDecoration;
     expect(
       decoration.borderRadius,
