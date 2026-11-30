@@ -29,7 +29,7 @@ Flutter implementation of the Hifah Technologies Mobile App Development Internsh
 - Profile page with the supplied avatar, editable display name, activity totals and notification preference
 - In-app reminders 15 minutes before task deadlines and again when tasks become overdue; notification inbox with unread badge, mark-read, dismiss and clear actions
 - Notes tab with an in-tree note composer and delete controls
-- Responsive layouts built with Flutter widgets
+- Responsive layouts built with Flutter widgets, including tablet-aware centered popups and bounded detail dialogs
 
 ## Requirements
 
@@ -167,3 +167,42 @@ The Home screen focuses on the daily completion summary, dynamic project progres
 ## Shared bottom action button
 
 The bottom + button is context-aware: it opens task creation on Home and Tasks, and opens the note composer on Notes. The separate top Add note button has been removed.
+
+## Supplied icon assets
+
+The supplied SVG icon set is included as high-resolution PNG assets for Flutter rendering without an extra SVG dependency. Original SVG source files are retained under `assets/icons/source/`.
+
+- Bottom navigation: `home`, `calendar`, `document-text`, and `profile-2user`.
+- Notification button: `notification`.
+- Project/task groups: `briefcase` for Office Project, `book` for Daily Study, and `user-octagon` for Personal Project.
+- Daily Task and custom groups retain their Material fallback icons because no matching artwork was included.
+
+## Supplied icon sizing
+All supplied task-bar, notification, and project-type icons are displayed at 20 × 20 logical pixels. The shared value is defined in `lib/core/theme/app_dimensions.dart` (`AppDimensions.icon`) so icon sizing can be adjusted consistently.
+
+
+## Bottom navigation icon states
+
+Bottom navigation icons render at 24×24 logical pixels. The selected destination uses the supplied filled icon tinted with the primary purple; inactive destinations use a muted purple tint. The navigation item has no selected tile background or tap ripple.
+
+## Bottom navigation styling
+
+- Navigation surface color: `#EEE9FF`.
+- A soft radial lavender gradient appears around the centered add (`+`) button when that button is visible.
+- The gradient is pointer-transparent, so it does not affect navigation hit targets.
+- The navigation bar returns to a plain lavender surface on screens where the add button is hidden.
+
+
+## Task group icon tile dimensions
+
+The task-group icon rectangle uses a 34 × 34 logical-pixel tile with a 9-pixel corner radius. The supplied project icon remains centered at 20 × 20 logical pixels. The tile stays in normal row layout (no absolute positioning), so it remains responsive across screen sizes.
+
+
+## Bottom navigation shadows
+
+The bottom navigation surface uses `#EEE9FF`. The decorative radial gradient beneath the center action button has been removed. The floating `+` button now uses a soft purple Material elevation shadow, and each navigation icon uses a blurred alpha-silhouette drop shadow offset downward to match the supplied reference.
+
+
+## Responsive popup layouts
+
+Popup surfaces use a 600 logical-pixel tablet breakpoint. On phones, Add Task, Add Task Group, and Notes forms remain compact bottom-aligned panels, notifications remain top-aligned, and project/task-group details remain draggable sheets. On tablets, forms and notifications use centered bounded cards, while project and task-group details use centered scrollable dialogs. Reminder banners also use a maximum width so they do not stretch across wide screens. See `docs/RESPONSIVE_POPUPS.md` and run `flutter test test/widgets/responsive_details_dialog_test.dart` for the tablet dialog sizing regression test.

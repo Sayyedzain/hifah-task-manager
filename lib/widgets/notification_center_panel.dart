@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_dimensions.dart';
 import '../models/app_notification.dart';
 import '../providers/notification_provider.dart';
 
@@ -43,7 +46,19 @@ class NotificationCenterPanel extends StatelessWidget {
     return Material(
       color: Colors.black.withValues(alpha: .38),
       child: SafeArea(
-        child: Stack(
+        child: LayoutBuilder(
+          builder: (context, viewport) {
+            final isTablet = viewport.maxWidth >= AppDimensions.tabletBreakpoint;
+            final panelWidth = math.min(
+              isTablet ? AppDimensions.popupMaxWidth : viewport.maxWidth - 28,
+              viewport.maxWidth - (isTablet ? AppDimensions.tabletPopupInset * 2 : 28.0),
+            );
+            final panelHeight = math.min(
+              viewport.maxHeight * (isTablet ? .82 : .86),
+              isTablet ? 760.0 : viewport.maxHeight,
+            );
+
+            return Stack(
           children: [
             Positioned.fill(
               child: GestureDetector(
@@ -53,15 +68,20 @@ class NotificationCenterPanel extends StatelessWidget {
               ),
             ),
             Align(
-              alignment: Alignment.topCenter,
+              alignment: isTablet ? Alignment.center : Alignment.topCenter,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 18),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: 520,
-                    maxHeight: MediaQuery.of(context).size.height * .82,
-                  ),
-                  child: Material(
+                padding: EdgeInsets.fromLTRB(
+                  isTablet ? 32 : 14,
+                  isTablet ? 24 : 12,
+                  isTablet ? 32 : 14,
+                  isTablet ? 24 : 18,
+                ),
+                child: SizedBox(
+                  width: panelWidth,
+                  height: isTablet ? panelHeight : null,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: panelHeight),
+                    child: Material(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(25),
                     clipBehavior: Clip.antiAlias,
@@ -210,11 +230,14 @@ class NotificationCenterPanel extends StatelessWidget {
                           ),
                       ],
                     ),
+                    ),
                   ),
                 ),
               ),
             ),
           ],
+        );
+          },
         ),
       ),
     );

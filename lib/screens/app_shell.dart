@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_dimensions.dart';
 import '../models/app_notification.dart';
 import '../models/task_group.dart';
 import '../providers/task_provider.dart';
@@ -233,12 +235,37 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
               showFab: _selectedTab < 3,
             ),
             floatingActionButton: _selectedTab < 3
-                ? FloatingActionButton(
-                    onPressed: _onFloatingActionButtonPressed,
-                    backgroundColor: AppColors.primary,
-                    elevation: 7,
-                    shape: const CircleBorder(),
-                    child: const Icon(Icons.add_rounded, color: Colors.white, size: 30),
+                ? Container(
+                    width: 56,
+                    height: 56,
+                    // Material UI's FloatingActionButton does not expose a
+                    // shadowColor parameter. Draw the purple shadow outside
+                    // the button instead, keeping the button itself flat.
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x806035E8),
+                          blurRadius: 20,
+                          spreadRadius: 1,
+                          offset: Offset(0, 7),
+                        ),
+                      ],
+                    ),
+                    child: FloatingActionButton(
+                      onPressed: _onFloatingActionButtonPressed,
+                      backgroundColor: AppColors.primary,
+                      elevation: 0,
+                      focusElevation: 0,
+                      hoverElevation: 0,
+                      highlightElevation: 0,
+                      shape: const CircleBorder(),
+                      child: const Icon(
+                        Icons.add_rounded,
+                        color: Colors.white,
+                        size: 30,
+                      ),
+                    ),
                   )
                 : null,
             floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
@@ -263,13 +290,26 @@ class _AppShellState extends State<AppShell> with SingleTickerProviderStateMixin
           ),
           if (_activeReminder != null && !_showNotificationCenter)
             Positioned(
-              left: 14,
-              right: 14,
+              left: 0,
+              right: 0,
               top: MediaQuery.of(context).padding.top + 12,
-              child: ReminderPopup(
-                notification: _activeReminder!,
-                onOpenNotifications: _openNotificationCenter,
-                onDismiss: _dismissReminder,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth >= AppDimensions.tabletBreakpoint
+                      ? math.min(AppDimensions.reminderPopupMaxWidth, constraints.maxWidth - (AppDimensions.tabletPopupInset * 2))
+                      : constraints.maxWidth - 28;
+                  return Align(
+                    alignment: Alignment.topCenter,
+                    child: SizedBox(
+                      width: width,
+                      child: ReminderPopup(
+                        notification: _activeReminder!,
+                        onOpenNotifications: _openNotificationCenter,
+                        onDismiss: _dismissReminder,
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
         ],

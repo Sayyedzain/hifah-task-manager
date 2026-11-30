@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_dimensions.dart';
 import '../models/note_item.dart';
 import '../providers/notes_provider.dart';
 import '../widgets/app_background.dart';
@@ -145,105 +148,140 @@ class NotesScreenState extends State<NotesScreen> {
 
   Widget _noteComposer(BuildContext context) {
     final viewInsets = MediaQuery.of(context).viewInsets;
-    final availableHeight = MediaQuery.of(context).size.height - viewInsets.bottom;
 
     return Material(
       color: Colors.black.withValues(alpha: .36),
       child: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _closeComposer,
-                child: const SizedBox.expand(),
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: AnimatedPadding(
-                duration: const Duration(milliseconds: 180),
-                padding: EdgeInsets.only(bottom: viewInsets.bottom),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: 520,
-                    maxHeight: availableHeight > 0
-                        ? availableHeight * .86
-                        : MediaQuery.of(context).size.height * .5,
+        child: LayoutBuilder(
+          builder: (context, viewport) {
+            final isTablet = viewport.maxWidth >= AppDimensions.tabletBreakpoint;
+            final panelWidth = math.min(
+              isTablet ? AppDimensions.popupMaxWidth : viewport.maxWidth,
+              viewport.maxWidth - (isTablet ? 64.0 : 0.0),
+            );
+            final usableHeight = math.max(
+              280.0,
+              viewport.maxHeight - (isTablet ? 48.0 : 12.0),
+            );
+            final maxPanelHeight = math.min(
+              usableHeight * (isTablet ? .88 : .92),
+              isTablet ? 760.0 : viewport.maxHeight,
+            );
+
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _closeComposer,
+                    child: const SizedBox.expand(),
                   ),
-                  child: Material(
-                    color: Colors.white,
-                    clipBehavior: Clip.antiAlias,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(22, 21, 22, 24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Expanded(child: Text('Create a note', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink))),
-                              IconButton(onPressed: _closeComposer, tooltip: 'Close', icon: const Icon(Icons.close_rounded)),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          TextField(
-                            controller: _titleController,
-                            autofocus: false,
-                            textCapitalization: TextCapitalization.sentences,
-                            decoration: InputDecoration(
-                              labelText: 'Title (optional)',
-                              border: const OutlineInputBorder(),
-                              errorText: _errorText,
-                            ),
-                            onChanged: (_) {
-                              if (_errorText != null) setState(() => _errorText = null);
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                          TextField(
-                            controller: _contentController,
-                            autofocus: false,
-                            minLines: 5,
-                            maxLines: 9,
-                            textCapitalization: TextCapitalization.sentences,
-                            decoration: const InputDecoration(
-                              labelText: 'Write your note',
-                              alignLabelWithHint: true,
-                              border: OutlineInputBorder(),
-                            ),
-                            onChanged: (_) {
-                              if (_errorText != null) setState(() => _errorText = null);
-                            },
-                          ),
-                          const SizedBox(height: 18),
-                          Row(
-                            children: [
-                              Expanded(child: OutlinedButton(onPressed: _closeComposer, child: const Text('Cancel'))),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: FilledButton.icon(
-                                  onPressed: _saveNote,
-                                  style: FilledButton.styleFrom(backgroundColor: AppColors.primary, padding: const EdgeInsets.all(13)),
-                                  icon: const Icon(Icons.check_rounded, size: 18),
-                                  label: const Text('Save note'),
+                ),
+                Align(
+                  alignment: isTablet ? Alignment.center : Alignment.bottomCenter,
+                  child: AnimatedPadding(
+                    duration: const Duration(milliseconds: 180),
+                    padding: EdgeInsets.only(bottom: viewInsets.bottom),
+                    child: SizedBox(
+                      width: panelWidth,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxHeight: maxPanelHeight),
+                        child: Material(
+                          color: Colors.white,
+                          clipBehavior: Clip.antiAlias,
+                          borderRadius: isTablet
+                              ? BorderRadius.circular(26)
+                              : const BorderRadius.vertical(top: Radius.circular(26)),
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(22, 21, 22, 24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Expanded(
+                                      child: Text(
+                                        'Create a note',
+                                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      onPressed: _closeComposer,
+                                      tooltip: 'Close',
+                                      icon: const Icon(Icons.close_rounded),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _titleController,
+                                  autofocus: false,
+                                  textCapitalization: TextCapitalization.sentences,
+                                  decoration: InputDecoration(
+                                    labelText: 'Title (optional)',
+                                    border: const OutlineInputBorder(),
+                                    errorText: _errorText,
+                                  ),
+                                  onChanged: (_) {
+                                    if (_errorText != null) setState(() => _errorText = null);
+                                  },
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _contentController,
+                                  autofocus: false,
+                                  minLines: 5,
+                                  maxLines: 9,
+                                  textCapitalization: TextCapitalization.sentences,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Write your note',
+                                    alignLabelWithHint: true,
+                                    border: OutlineInputBorder(),
+                                  ),
+                                  onChanged: (_) {
+                                    if (_errorText != null) setState(() => _errorText = null);
+                                  },
+                                ),
+                                const SizedBox(height: 18),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton(
+                                        onPressed: _closeComposer,
+                                        child: const Text('Cancel'),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: FilledButton.icon(
+                                        onPressed: _saveNote,
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: AppColors.primary,
+                                          padding: const EdgeInsets.all(13),
+                                        ),
+                                        icon: const Icon(Icons.check_rounded, size: 18),
+                                        label: const Text('Save note'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
   }
+
 }
 
 class _NoteCard extends StatelessWidget {

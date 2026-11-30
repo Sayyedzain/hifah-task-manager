@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_dimensions.dart';
 import '../models/task_item.dart';
+import 'project_type_icon.dart';
 
 const _monthLabels = <String>[
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -24,6 +26,13 @@ class TaskCard extends StatelessWidget {
         'Personal Project' => const Color(0xFF9A78EF),
         'Daily Study' => const Color(0xFFFFA34E),
         _ => AppColors.primary,
+      };
+
+  IconData get _groupFallbackIcon => switch (task.group) {
+        'Daily Study' => Icons.menu_book_rounded,
+        'Daily Task' => Icons.checklist_rounded,
+        'Personal Project' => Icons.person_pin_circle_rounded,
+        _ => Icons.work_rounded,
       };
 
   String get _statusLabel => switch (task.status) {
@@ -66,7 +75,12 @@ class TaskCard extends StatelessWidget {
               width: 30,
               height: 30,
               decoration: BoxDecoration(color: _groupColor.withValues(alpha: .18), borderRadius: BorderRadius.circular(9)),
-              child: Icon(Icons.work_rounded, size: 16, color: _groupColor),
+              child: ProjectTypeIcon(
+                groupName: task.group,
+                fallbackIcon: _groupFallbackIcon,
+                fallbackColor: _groupColor,
+                size: AppDimensions.icon,
+              ),
             ),
           ]),
           const SizedBox(height: 3),

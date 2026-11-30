@@ -7,7 +7,9 @@ import '../providers/task_provider.dart';
 /// Scrollable overview of all projects currently represented by tasks.
 /// The sheet listens to TaskProvider so its counts and progress stay current.
 class ProjectDetailsSheet extends StatelessWidget {
-  const ProjectDetailsSheet({super.key});
+  const ProjectDetailsSheet({super.key, this.dialogMode = false});
+
+  final bool dialogMode;
 
   @override
   Widget build(BuildContext context) {
@@ -17,8 +19,17 @@ class ProjectDetailsSheet extends StatelessWidget {
     for (final task in tasks) {
       projectsByName.putIfAbsent(task.project, () => <TaskItem>[]).add(task);
     }
-
     final projectNames = projectsByName.keys.toList()..sort();
+
+    if (dialogMode) {
+      return Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFFFCFBFF),
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: _projectList(projectNames, projectsByName),
+      );
+    }
 
     return DraggableScrollableSheet(
       initialChildSize: .78,
@@ -30,67 +41,83 @@ class ProjectDetailsSheet extends StatelessWidget {
           color: Color(0xFFFCFBFF),
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
-        child: ListView(
-          controller: scrollController,
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-          children: [
-            Center(
-              child: Container(
-                width: 42,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD9D3E8),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-            const SizedBox(height: 21),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Project details',
-                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.ink),
-                      ),
-                      SizedBox(height: 5),
-                      Text(
-                        'An overview of your projects and their tasks.',
-                        style: TextStyle(fontSize: 12, color: AppColors.muted),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.softPurple,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '${projectNames.length} ${projectNames.length == 1 ? 'project' : 'projects'}',
-                    style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 19),
-            if (projectNames.isEmpty)
-              const _EmptyProjectsState()
-            else
-              ...projectNames.map((projectName) => Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: _ProjectDetailsCard(
-                      projectName: projectName,
-                      tasks: projectsByName[projectName]!,
-                    ),
-                  )),
-          ],
+        child: _projectList(
+          projectNames,
+          projectsByName,
+          scrollController: scrollController,
+          showDragHandle: true,
         ),
       ),
+    );
+  }
+
+  Widget _projectList(
+    List<String> projectNames,
+    Map<String, List<TaskItem>> projectsByName, {
+    ScrollController? scrollController,
+    bool showDragHandle = false,
+  }) {
+    return ListView(
+      controller: scrollController,
+      padding: EdgeInsets.fromLTRB(20, showDragHandle ? 12 : 24, 20, 28),
+      children: [
+        if (showDragHandle) ...[
+          Center(
+            child: Container(
+              width: 42,
+              height: 5,
+              decoration: BoxDecoration(
+                color: const Color(0xFFD9D3E8),
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+          const SizedBox(height: 21),
+        ],
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Project details',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.ink),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    'An overview of your projects and their tasks.',
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.softPurple,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                '${projectNames.length} ${projectNames.length == 1 ? 'project' : 'projects'}',
+                style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 19),
+        if (projectNames.isEmpty)
+          const _EmptyProjectsState()
+        else
+          ...projectNames.map((projectName) => Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: _ProjectDetailsCard(
+                  projectName: projectName,
+                  tasks: projectsByName[projectName]!,
+                ),
+              )),
+      ],
     );
   }
 }

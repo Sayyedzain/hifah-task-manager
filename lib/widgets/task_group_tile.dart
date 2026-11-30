@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_dimensions.dart';
 import '../models/task_group.dart';
 import 'progress_ring.dart';
+import 'project_type_icon.dart';
 
 class TaskGroupTile extends StatelessWidget {
   const TaskGroupTile({
@@ -19,14 +21,6 @@ class TaskGroupTile extends StatelessWidget {
         TaskGroupType.study => AppColors.study,
         TaskGroupType.daily => AppColors.daily,
         TaskGroupType.custom => AppColors.primary,
-      };
-
-  IconData get _icon => switch (group.type) {
-        TaskGroupType.office => Icons.work_rounded,
-        TaskGroupType.personal => Icons.person_pin_circle_rounded,
-        TaskGroupType.study => Icons.menu_book_rounded,
-        TaskGroupType.daily => Icons.checklist_rounded,
-        TaskGroupType.custom => Icons.folder_rounded,
       };
 
   @override
@@ -49,10 +43,24 @@ class TaskGroupTile extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
               child: Row(children: [
                 Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(color: _color.withValues(alpha: .16), borderRadius: BorderRadius.circular(12)),
-                  child: Icon(_icon, color: _color, size: 21),
+                  width: AppDimensions.taskGroupIconTile,
+                  height: AppDimensions.taskGroupIconTile,
+                  decoration: BoxDecoration(
+                    color: _color.withValues(alpha: .16),
+                    borderRadius: BorderRadius.circular(AppDimensions.taskGroupIconRadius),
+                  ),
+                  child: ProjectTypeIcon(
+                    groupName: group.title,
+                    fallbackIcon: switch (group.type) {
+                      TaskGroupType.office => Icons.work_rounded,
+                      TaskGroupType.personal => Icons.person_pin_circle_rounded,
+                      TaskGroupType.study => Icons.menu_book_rounded,
+                      TaskGroupType.daily => Icons.checklist_rounded,
+                      TaskGroupType.custom => Icons.folder_rounded,
+                    },
+                    fallbackColor: _color,
+                    size: AppDimensions.icon,
+                  ),
                 ),
                 const SizedBox(width: 13),
                 Expanded(

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_dimensions.dart';
 import '../models/project_progress_summary.dart';
 import '../models/task_group.dart';
 import '../providers/profile_provider.dart';
@@ -11,6 +12,7 @@ import '../widgets/app_background.dart';
 import '../widgets/home_summary_card.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/project_details_sheet.dart';
+import '../widgets/responsive_details_dialog.dart';
 import '../widgets/project_progress_card.dart';
 import '../widgets/section_heading.dart';
 import '../widgets/task_group_tasks_sheet.dart';
@@ -31,6 +33,16 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showAddGroupPanel = false;
 
   void _showProjectDetails() {
+    if (MediaQuery.sizeOf(context).width >= AppDimensions.tabletBreakpoint) {
+      showResponsiveDetailsDialog<void>(
+        context: context,
+        maxWidth: AppDimensions.detailsPopupMaxWidth,
+        maxHeight: 820,
+        builder: (_) => const ProjectDetailsSheet(dialogMode: true),
+      );
+      return;
+    }
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,

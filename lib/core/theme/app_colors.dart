@@ -6,7 +6,7 @@ abstract final class AppColors {
   static const ink = Color(0xFF292633);
   static const muted = Color(0xFF777481);
   static const softPurple = Color(0xFFEFEAFF);
-  static const navBackground = Color(0xFFF0EAFE);
+  static const navBackground = Color(0xFFEEE9FF);
   static const pageBackground = Color(0xFFF9FAFC);
   static const mint = Color(0xFFF1FFF9);
   static const paleYellow = Color(0xFFFFFBEA);

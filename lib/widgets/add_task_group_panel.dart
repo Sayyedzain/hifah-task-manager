@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_dimensions.dart';
 
 /// An in-tree form for adding a task group.
 ///
@@ -72,112 +75,127 @@ class _AddTaskGroupPanelState extends State<AddTaskGroupPanel> {
     return Material(
       color: Colors.black.withValues(alpha: .34),
       child: SafeArea(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _cancel,
-              child: const SizedBox.expand(),
-            ),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {},
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.ink.withValues(alpha: .14),
-                            blurRadius: 28,
-                            offset: const Offset(0, 12),
-                          ),
-                        ],
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+        child: LayoutBuilder(
+          builder: (context, viewport) {
+            final viewInsets = MediaQuery.of(context).viewInsets;
+            final isTablet = viewport.maxWidth >= AppDimensions.tabletBreakpoint;
+            final panelWidth = math.min(
+              isTablet ? 480.0 : viewport.maxWidth - 28,
+              viewport.maxWidth - (isTablet ? 64.0 : 28.0),
+            );
+            final availableHeight = math.max(
+              260.0,
+              viewport.maxHeight - 24.0,
+            );
+            final panelMaxHeight = math.min(
+              availableHeight * .88,
+              isTablet ? 620.0 : viewport.maxHeight,
+            );
+
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _cancel,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+                Center(
+                  child: AnimatedPadding(
+                    duration: const Duration(milliseconds: 180),
+                    padding: EdgeInsets.only(bottom: viewInsets.bottom),
+                    child: SizedBox(
+                      width: panelWidth,
+                      child: ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: panelMaxHeight),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {},
+                        child: Material(
+                          color: Colors.white,
+                          clipBehavior: Clip.antiAlias,
+                          borderRadius: BorderRadius.circular(24),
+                          elevation: 12,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Text(
-                                    'Create task group',
-                                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                          color: AppColors.ink,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Close',
-                                  onPressed: _cancel,
-                                  icon: const Icon(Icons.close_rounded),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            TextField(
-                              controller: _controller,
-                              autofocus: false,
-                              textCapitalization: TextCapitalization.words,
-                              textInputAction: TextInputAction.done,
-                              maxLength: 30,
-                              decoration: InputDecoration(
-                                labelText: 'Group name',
-                                hintText: 'e.g. Freelance Work',
-                                errorText: _errorText,
-                                counterText: '',
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              onChanged: (_) {
-                                if (_errorText != null) {
-                                  setState(() => _errorText = null);
-                                }
-                              },
-                              onSubmitted: (_) => _submit(),
-                            ),
-                            const SizedBox(height: 22),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: OutlinedButton(
-                                    onPressed: _cancel,
-                                    child: const Text('Cancel'),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: FilledButton.icon(
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: AppColors.primary,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'Create task group',
+                                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                              color: AppColors.ink,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
                                     ),
-                                    onPressed: _submit,
-                                    icon: const Icon(Icons.add_rounded, size: 18),
-                                    label: const Text('Create group'),
+                                    IconButton(
+                                      tooltip: 'Close',
+                                      onPressed: _cancel,
+                                      icon: const Icon(Icons.close_rounded),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _controller,
+                                  autofocus: false,
+                                  textCapitalization: TextCapitalization.words,
+                                  textInputAction: TextInputAction.done,
+                                  maxLength: 30,
+                                  decoration: InputDecoration(
+                                    labelText: 'Group name',
+                                    hintText: 'e.g. Freelance Work',
+                                    errorText: _errorText,
+                                    counterText: '',
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
                                   ),
+                                  onChanged: (_) {
+                                    if (_errorText != null) setState(() => _errorText = null);
+                                  },
+                                  onSubmitted: (_) => _submit(),
+                                ),
+                                const SizedBox(height: 22),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton(
+                                        onPressed: _cancel,
+                                        child: const Text('Cancel'),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: FilledButton.icon(
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: AppColors.primary,
+                                        ),
+                                        onPressed: _submit,
+                                        icon: const Icon(Icons.add_rounded, size: 18),
+                                        label: const Text('Create group'),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );

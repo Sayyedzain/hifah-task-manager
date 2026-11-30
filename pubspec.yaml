@@ -24,3 +24,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/icons/task_bar/
+    - assets/icons/projects/

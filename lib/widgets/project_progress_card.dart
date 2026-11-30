@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_dimensions.dart';
 import '../models/project_progress_summary.dart';
+import 'project_type_icon.dart';
 
 /// Responsive progress card for one distinct project. Every card uses live
 /// task counts from TaskProvider, so additions and status changes are reflected
@@ -52,7 +54,12 @@ class ProjectProgressCard extends StatelessWidget {
                   style: const TextStyle(color: AppColors.muted, fontSize: 11),
                 ),
               ),
-              Icon(Icons.work_rounded, color: _barColor, size: 18),
+              ProjectTypeIcon(
+                groupName: summary.group,
+                fallbackIcon: Icons.work_rounded,
+                fallbackColor: _barColor,
+                size: AppDimensions.icon,
+              ),
             ]),
             const SizedBox(height: 8),
             Text(

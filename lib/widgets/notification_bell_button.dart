@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_dimensions.dart';
 import '../providers/notification_provider.dart';
 
 class NotificationBellButton extends StatelessWidget {
@@ -19,23 +20,37 @@ class NotificationBellButton extends StatelessWidget {
       onPressed: onPressed,
       tooltip: unreadCount == 0 ? 'Notifications' : '$unreadCount unread notifications',
       icon: SizedBox(
-        width: 30,
-        height: 30,
+        // Keep the badge inside the bell's own 24px canvas so it cannot
+        // paint beyond the icon or into neighbouring header controls.
+        width: 24,
+        height: 24,
         child: Stack(
-          clipBehavior: Clip.none,
+          clipBehavior: Clip.hardEdge,
           children: [
-            const Positioned(
-              left: 0,
-              bottom: 0,
-              child: Icon(Icons.notifications_rounded, color: AppColors.ink, size: 25),
+            Center(
+              child: Image(
+                image: const AssetImage('assets/icons/task_bar/notification.png'),
+                width: AppDimensions.icon,
+                height: AppDimensions.icon,
+                fit: BoxFit.contain,
+              ),
             ),
             if (unreadCount > 0)
               Positioned(
-                right: 0,
-                top: -2,
+                // The dot is inset over the upper-right part of the bell,
+                // rather than hanging outside its icon bounds.
+                right: unreadCount > 9 ? 2 : 6,
+                top: unreadCount > 9 ? 2 : 3,
                 child: Container(
-                  constraints: const BoxConstraints(minWidth: 10, minHeight: 10),
-                  padding: EdgeInsets.all(unreadCount > 9 ? 3 : 0),
+                  constraints: BoxConstraints(
+                    minWidth: unreadCount > 9 ? 13 : 7,
+                    minHeight: unreadCount > 9 ? 10 : 7,
+                    maxWidth: unreadCount > 9 ? 18 : 7,
+                    maxHeight: unreadCount > 9 ? 13 : 7,
+                  ),
+                  padding: unreadCount > 9
+                      ? const EdgeInsets.symmetric(horizontal: 2, vertical: 1)
+                      : EdgeInsets.zero,
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(20),
@@ -44,10 +59,12 @@ class NotificationBellButton extends StatelessWidget {
                   child: unreadCount > 9
                       ? Text(
                           unreadCount > 99 ? '99+' : '$unreadCount',
+                          maxLines: 1,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 8,
+                            fontSize: 7,
+                            height: 1,
                             fontWeight: FontWeight.w700,
                           ),
                         )

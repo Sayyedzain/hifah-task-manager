@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_dimensions.dart';
 import '../models/task_group.dart';
 
 /// An in-tree task form kept mounted by AppShell while it is hidden.
@@ -190,180 +193,185 @@ class _AddTaskPanelState extends State<AddTaskPanel> {
   @override
   Widget build(BuildContext context) {
     final viewInsets = MediaQuery.of(context).viewInsets;
-    final availableHeight = MediaQuery.of(context).size.height - viewInsets.bottom;
 
     return Material(
       color: Colors.black.withValues(alpha: .36),
       child: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _cancel,
-                child: const SizedBox.expand(),
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: AnimatedPadding(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                padding: EdgeInsets.only(bottom: viewInsets.bottom),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: 520,
-                    maxHeight: availableHeight > 0
-                        ? availableHeight * .88
-                        : MediaQuery.of(context).size.height * .5,
+        child: LayoutBuilder(
+          builder: (context, viewport) {
+            final isTablet = viewport.maxWidth >= AppDimensions.tabletBreakpoint;
+            final horizontalInset = isTablet ? 48.0 : 0.0;
+            final panelWidth = math.min(
+              isTablet ? AppDimensions.popupMaxWidth : viewport.maxWidth,
+              math.max(0.0, viewport.maxWidth - horizontalInset),
+            );
+            final usableHeight = math.max(
+              280.0,
+              viewport.maxHeight - (isTablet ? 48.0 : 12.0),
+            );
+            final panelMaxHeight = math.min(
+              usableHeight * (isTablet ? .88 : .92),
+              isTablet ? 760.0 : viewport.maxHeight,
+            );
+
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _cancel,
+                    child: const SizedBox.expand(),
                   ),
-                  child: Material(
-                    color: Colors.white,
-                    clipBehavior: Clip.antiAlias,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(26),
-                    ),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Expanded(
-                                child: Text(
-                                  'Add a new task',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
+                ),
+                Align(
+                  alignment: isTablet ? Alignment.center : Alignment.bottomCenter,
+                  child: AnimatedPadding(
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOut,
+                    padding: EdgeInsets.only(bottom: viewInsets.bottom),
+                    child: SizedBox(
+                      width: panelWidth,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxHeight: panelMaxHeight),
+                        child: Material(
+                          color: Colors.white,
+                          clipBehavior: Clip.antiAlias,
+                          borderRadius: isTablet
+                              ? BorderRadius.circular(26)
+                              : const BorderRadius.vertical(top: Radius.circular(26)),
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Expanded(
+                                      child: Text(
+                                        'Add a new task',
+                                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: 'Close',
+                                      onPressed: _cancel,
+                                      icon: const Icon(Icons.close_rounded),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _titleController,
+                                  autofocus: false,
+                                  textCapitalization: TextCapitalization.sentences,
+                                  textInputAction: TextInputAction.next,
+                                  decoration: InputDecoration(
+                                    labelText: 'Task title',
+                                    border: const OutlineInputBorder(),
+                                    errorText: _titleError,
+                                  ),
+                                  onChanged: (_) {
+                                    if (_titleError != null) setState(() => _titleError = null);
+                                  },
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _projectController,
+                                  textCapitalization: TextCapitalization.words,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Project name',
+                                    border: OutlineInputBorder(),
                                   ),
                                 ),
-                              ),
-                              IconButton(
-                                tooltip: 'Close',
-                                onPressed: _cancel,
-                                icon: const Icon(Icons.close_rounded),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          TextField(
-                            controller: _titleController,
-                            autofocus: false,
-                            textCapitalization: TextCapitalization.sentences,
-                            textInputAction: TextInputAction.next,
-                            decoration: InputDecoration(
-                              labelText: 'Task title',
-                              border: const OutlineInputBorder(),
-                              errorText: _titleError,
-                            ),
-                            onChanged: (_) {
-                              if (_titleError != null) {
-                                setState(() => _titleError = null);
-                              }
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                          TextField(
-                            controller: _projectController,
-                            textCapitalization: TextCapitalization.words,
-                            decoration: const InputDecoration(
-                              labelText: 'Project name',
-                              border: OutlineInputBorder(),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          DropdownButtonFormField<String>(
-                            initialValue: widget.groups.any(
-                              (group) => group.title == _selectedGroup,
-                            )
-                                ? _selectedGroup
-                                : null,
-                            decoration: const InputDecoration(
-                              labelText: 'Task group',
-                              border: OutlineInputBorder(),
-                            ),
-                            items: widget.groups
-                                .map(
-                                  (group) => DropdownMenuItem<String>(
-                                    value: group.title,
-                                    child: Text(group.title),
+                                const SizedBox(height: 12),
+                                DropdownButtonFormField<String>(
+                                  initialValue: widget.groups.any((group) => group.title == _selectedGroup)
+                                      ? _selectedGroup
+                                      : null,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Task group',
+                                    border: OutlineInputBorder(),
                                   ),
-                                )
-                                .toList(growable: false),
-                            onChanged: (value) {
-                              if (value == null) return;
-                              final previousGroup = _selectedGroup;
-                              setState(() {
-                                _selectedGroup = value;
-                                if (_projectController.text.trim().isEmpty ||
-                                    _projectController.text.trim() == previousGroup) {
-                                  _projectController.text = value;
-                                }
-                              });
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Deadline',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
+                                  items: widget.groups
+                                      .map((group) => DropdownMenuItem<String>(
+                                            value: group.title,
+                                            child: Text(group.title),
+                                          ))
+                                      .toList(growable: false),
+                                  onChanged: (value) {
+                                    if (value == null) return;
+                                    final previousGroup = _selectedGroup;
+                                    setState(() {
+                                      _selectedGroup = value;
+                                      if (_projectController.text.trim().isEmpty ||
+                                          _projectController.text.trim() == previousGroup) {
+                                        _projectController.text = value;
+                                      }
+                                    });
+                                  },
+                                ),
+                                const SizedBox(height: 16),
+                                const Text(
+                                  'Deadline',
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                                ),
+                                const SizedBox(height: 9),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        icon: const Icon(Icons.calendar_month_rounded),
+                                        label: Text(_formattedDate),
+                                        onPressed: _pickDate,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        icon: const Icon(Icons.access_time_rounded),
+                                        label: Text(_dueTime.format(context)),
+                                        onPressed: _pickTime,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 20),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton(
+                                        onPressed: _cancel,
+                                        child: const Text('Cancel'),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: FilledButton(
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: AppColors.primary,
+                                          padding: const EdgeInsets.all(14),
+                                        ),
+                                        onPressed: _submit,
+                                        child: const Text('Create task'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 9),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  icon: const Icon(Icons.calendar_month_rounded),
-                                  label: Text(_formattedDate),
-                                  onPressed: _pickDate,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  icon: const Icon(Icons.access_time_rounded),
-                                  label: Text(_dueTime.format(context)),
-                                  onPressed: _pickTime,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: _cancel,
-                                  child: const Text('Cancel'),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: FilledButton(
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
-                                    padding: const EdgeInsets.all(14),
-                                  ),
-                                  onPressed: _submit,
-                                  child: const Text('Create task'),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
-  }
+}
+
 }
